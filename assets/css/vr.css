@@ -1,0 +1,292 @@
+/* =============================================================
+   Encuentra los Patos - VR
+   Portada 2D (lo que se ve en el navegador antes de entrar
+   a los lentes). Dentro del visor todo se dibuja en 3D.
+   ============================================================= */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--azul-profundo, #001E2B);
+  color: #fff;
+  font-family: var(--fuente-ui, system-ui, sans-serif);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* El lienzo 3D ocupa todo el fondo y sirve de vista previa */
+#lienzo3d {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* ---------- Portada ---------- */
+#portada {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: linear-gradient(180deg, rgba(0,30,43,.55), rgba(0,30,43,.9));
+  overflow: auto;
+  z-index: 10;
+}
+
+.tarjeta-vr {
+  width: min(560px, 100%);
+  background: rgba(17, 39, 51, .92);
+  border: 1px solid var(--azul-borde, #1C2D38);
+  border-radius: 20px;
+  padding: 32px 28px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  backdrop-filter: blur(6px);
+}
+
+.logo-vr { height: 34px; width: auto; margin-bottom: 18px; }
+
+.tarjeta-vr h1 {
+  font-family: var(--fuente-titulo, Georgia, serif);
+  font-size: clamp(28px, 5vw, 40px);
+  margin: 0 0 6px;
+  font-weight: 400;
+}
+.tarjeta-vr h2 {
+  font-family: var(--fuente-titulo, Georgia, serif);
+  font-size: 26px;
+  margin: 0 0 16px;
+  font-weight: 400;
+}
+
+.etiqueta-vr {
+  display: inline-block;
+  vertical-align: middle;
+  background: var(--verde-base, #00ED64);
+  color: var(--azul-profundo, #001E2B);
+  font-family: var(--fuente-ui, sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-left: 8px;
+}
+
+.entrada-vr { color: #C1C7C6; line-height: 1.5; margin: 0 0 22px; }
+.entrada-vr strong { color: var(--verde-base, #00ED64); }
+
+.campo {
+  display: block;
+  text-align: left;
+  font-size: 13px;
+  color: #8E9A98;
+  margin: 0 0 6px 2px;
+}
+
+#nombre-vr {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 18px;
+  font-family: inherit;
+  color: #fff;
+  background: rgba(0,30,43,.7);
+  border: 1px solid var(--azul-borde, #1C2D38);
+  border-radius: 12px;
+  outline: none;
+  margin-bottom: 18px;
+}
+#nombre-vr:focus { border-color: var(--verde-base, #00ED64); }
+
+.btn-vr {
+  width: 100%;
+  padding: 18px 24px;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--azul-profundo, #001E2B);
+  background: var(--verde-base, #00ED64);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform .12s ease, opacity .12s ease;
+}
+.btn-vr:hover:not(:disabled) { transform: translateY(-2px); }
+.btn-vr:disabled { opacity: .4; cursor: not-allowed; }
+
+.btn-vr-sec {
+  background: transparent;
+  color: #fff;
+  border: 1px solid var(--azul-borde, #1C2D38);
+  margin-top: 18px;
+  font-size: 17px;
+  padding: 14px 24px;
+}
+
+.nota {
+  min-height: 20px;
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: #FFC010;
+  line-height: 1.45;
+}
+.nota.ok { color: #8E9A98; }
+
+.instrucciones {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--azul-borde, #1C2D38);
+  display: grid;
+  gap: 12px;
+  text-align: left;
+}
+.instr { display: flex; align-items: center; gap: 12px; color: #C1C7C6; font-size: 15px; }
+.instr .ico { font-size: 22px; width: 30px; text-align: center; flex: 0 0 auto; }
+.instr strong { color: #fff; }
+
+.pie-vr {
+  margin-top: 24px;
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+}
+.enlace-vr {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: 14px;
+  color: #8E9A98;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.enlace-vr:hover { color: var(--verde-base, #00ED64); }
+
+/* ---------- Ranking ---------- */
+.modal-vr {
+  position: fixed;
+  inset: 0;
+  display: none;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0,30,43,.9);
+  z-index: 20;
+}
+.modal-vr.activa { display: grid; }
+
+#tabla-ranking { text-align: left; max-height: 50vh; overflow: auto; }
+#tabla-ranking table { width: 100%; border-collapse: collapse; font-size: 16px; }
+#tabla-ranking th {
+  text-align: left;
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #8E9A98;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--azul-borde, #1C2D38);
+}
+#tabla-ranking td { padding: 10px 6px; border-bottom: 1px solid rgba(28,45,56,.6); }
+#tabla-ranking td.t { font-family: var(--fuente-cifras, monospace); color: var(--verde-base, #00ED64); }
+#tabla-ranking tr.yo td { background: rgba(0,237,100,.1); }
+
+/* ---------- Aviso de sesion activa ---------- */
+#en-sesion {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: var(--azul-profundo, #001E2B);
+  z-index: 30;
+  text-align: center;
+  color: #8E9A98;
+}
+#en-sesion[hidden] { display: none; }
+
+/* ---------- Boton para volver a la portada (modo pantalla) ---------- */
+/* Barra fija de abajo en modo pantalla: no se encima con el juego
+   porque vive en su propia franja, fuera del lienzo. */
+#hud2d {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 10px 18px;
+  background: linear-gradient(180deg, rgba(0,30,43,0) 0%, rgba(0,30,43,.85) 45%);
+  pointer-events: none;   /* solo los botones reciben clics */
+}
+#hud2d[hidden] { display: none; }
+
+.hud2d-bloque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+.hud2d-etq {
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #8E9A98;
+}
+.hud2d-val {
+  font-family: var(--fuente-cifras, ui-monospace, monospace);
+  font-size: 26px;
+  font-weight: 600;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.hud2d-val.verde { color: var(--verde-base, #00ED64); }
+
+.hud2d-sep {
+  width: 1px;
+  height: 34px;
+  background: rgba(255,255,255,.16);
+}
+
+.hud2d-btn {
+  pointer-events: auto;
+  padding: 9px 18px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #C1C7C6;
+  background: rgba(0, 30, 43, .8);
+  border: 1px solid var(--azul-borde, #1C2D38);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color .15s ease, border-color .15s ease;
+}
+.hud2d-btn:hover {
+  color: #fff;
+  border-color: var(--verde-base, #00ED64);
+}
+
+/* En pantallas angostas la barra se aprieta un poco */
+@media (max-width: 560px) {
+  #hud2d { gap: 12px; padding: 8px 10px; }
+  .hud2d-val { font-size: 21px; }
+  .hud2d-btn { padding: 8px 12px; font-size: 12px; }
+}
+
+/* Icono del pato en la barra de abajo */
+.hud2d-pato {
+  height: 38px;
+  width: auto;
+  flex: 0 0 auto;
+  margin-right: -8px;
+}
+@media (max-width: 560px) {
+  .hud2d-pato { height: 30px; }
+}
